@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agent KPI Dashboard</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--bg:#f6f5fb;--card:#fff;--ink:#110e1c;--muted:#5d5a6b;--line:#e6e3f0;--accent:#7b5cc4;--accent2:#c4b2ee;--ok:#2f9e6e;--bad:#d1495b;--dark:#110e1c}
+@media (prefers-color-scheme: dark){:root{--bg:#0d0b16;--card:#17142a;--ink:#f1eefb;--muted:#a6a1bb;--line:#2a2540;--dark:#211c3a}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1180px;margin:0 auto;padding:32px 16px 56px}
+.eyebrow{letter-spacing:.18em;text-transform:uppercase;font-size:12px;color:var(--muted)}
+h1{font-size:clamp(26px,4vw,40px);margin:6px 0 4px;letter-spacing:-.02em}
+.sub{color:var(--muted);margin:0 0 24px}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;background:var(--dark);border-radius:14px;padding:22px}
+.tile .n{font-size:34px;font-weight:700;color:#d9cdf7}.tile .k{letter-spacing:.12em;text-transform:uppercase;font-size:11px;color:#bdb6d6}
+.tile .d{color:#e9e5f5;font-size:13px;margin-top:4px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.card h2{font-size:16px;margin:0 0 12px}.chart{position:relative;height:260px}
+.conf{display:grid;grid-template-columns:auto 1fr 1fr;gap:6px;font-size:14px}
+.conf div{padding:12px;border-radius:8px;text-align:center}.conf .h{color:var(--muted);background:none;padding:6px}
+.agree{background:color-mix(in srgb,var(--ok) 18%,transparent)}.dis{background:color-mix(in srgb,var(--bad) 18%,transparent)}
+.conf b{display:block;font-size:24px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--muted);font-weight:600}.pill{padding:2px 8px;border-radius:99px;font-size:12px;font-weight:600}
+.y{background:color-mix(in srgb,var(--ok) 20%,transparent);color:var(--ok)}.n_{background:color-mix(in srgb,var(--bad) 20%,transparent);color:var(--bad)}
+.foot{color:var(--muted);font-size:13px;margin-top:14px}.scroll{overflow-x:auto}
+@media (max-width:800px){.tiles{grid-template-columns:1fr 1fr}.grid{grid-template-columns:1fr}}
+</style></head><body><main>
+<div class="eyebrow">Goal setting &amp; monitoring · KPI dashboard</div>
+<h1>Is the loop actually working?</h1>
+<p class="sub" id="meta"></p>
+<section class="tiles" id="tiles"></section>
+<section class="grid">
+  <div class="card"><h2>Attainment per goal (final iteration)</h2><div class="chart"><canvas id="cGoals"></canvas></div></div>
+  <div class="card"><h2>Iterations per run</h2><div class="chart"><canvas id="cIters"></canvas></div></div>
+  <div class="card"><h2>Test pass rate by iteration</h2><div class="chart"><canvas id="cPass"></canvas></div></div>
+  <div class="card"><h2>Judge vs tests (all iterations)</h2><div class="conf" id="conf"></div>
+    <p class="foot">Green = the LLM judge agrees with the executable tests. Red, top-right = the judge approved code that fails tests (the "grades its own homework" risk).</p></div>
+</section>
+<section class="card" style="margin-top:16px"><h2>Runs</h2><div class="scroll"><table id="runs"></table></div></section>
+</main>
+<script>
+const DATA = {"meta": {"mode": "groq (default model)", "max_iter": 5, "use_case": "Write a Python function binary_gap(n) that returns the BinaryGap of a given positive integer: the longest sequence of consecutive zeros surrounded by ones in the binary representation of n (0 if there is none).", "generated": "2026-12-10 16:27"}, "goals": {"simple": "Simple to understand (max 40 lines of code, max 100 characters per line)", "correct": "Functionally correct", "edge_cases": "Handles comprehensive edge cases", "positive_only": "Positive integer input only (raise ValueError/TypeError otherwise)", "prints_examples": "Prints results with a few examples when run as a script"}, "kpis": {"runs": 5, "iterations_total": 9, "goal_attainment": 100.0, "iterations_to_success": 1.8, "test_pass_rate": 98.5, "judge_test_agreement": 66.7, "confusion": {"true_pass": 5, "true_fail": 2, "false_pass": 1, "false_fail": 1}, "goal_attainment_per_goal": {"simple": 100.0, "correct": 100.0, "edge_cases": 100.0, "positive_only": 100.0, "prints_examples": 100.0}, "pass_rate_by_iteration": [97.3, 100.0], "avg_tokens_per_run": 4716, "avg_seconds_per_run": 26.9}, "records": [{"run_id": 1, "iteration": 1, "timestamp": "2026-12-10T16:25:46", "judge_verdict": true, "tests_passed": 22, "tests_total": 22, "tests_all_pass": true, "goals": {"simple": true, "correct": true, "edge_cases": true, "positive_only": true, "prints_examples": true}, "tokens": 2258, "seconds": 4.95, "goal_met": true, "failed_tests": [], "final": true}, {"run_id": 2, "iteration": 1, "timestamp": "2026-12-10T16:25:50", "judge_verdict": false, "tests_passed": 22, "tests_total": 22, "tests_all_pass": true, "goals": {"simple": true, "correct": true, "edge_cases": true, "positive_only": true, "prints_examples": true}, "tokens": 2455, "seconds": 4.67, "goal_met": false, "failed_tests": [], "final": false}, {"run_id": 2, "iteration": 2, "timestamp": "2026-12-10T16:25:55", "judge_verdict": true, "tests_passed": 22, "tests_total": 22, "tests_all_pass": true, "goals": {"simple": true, "correct": true, "edge_cases": true, "positive_only": true, "prints_examples": true}, "tokens": 2599, "seconds": 4.09, "goal_met": true, "failed_tests": [], "final": true}, {"run_id": 3, "iteration": 1, "timestamp": "2026-12-10T16:26:11", "judge_verdict": true, "tests_passed": 21, "tests_total": 22, "tests_all_pass": false, "goals": {"simple": false, "correct": true, "edge_cases": true, "positive_only": true, "prints_examples": true}, "tokens": 2043, "seconds": 16.82, "goal_met": false, "failed_tests": ["<= 40 lines of code"], "final": false}, {"run_id": 3, "iteration": 2, "timestamp": "2026-12-10T16:26:31", "judge_verdict": true, "tests_passed": 22, "tests_total": 22, "tests_all_pass": true, "goals": {"simple": true, "correct": true, "edge_cases": true, "positive_only": true, "prints_examples": true}, "tokens": 2782, "seconds": 20.0, "goal_met": true, "failed_tests": [], "final": true}, {"run_id": 4, "iteration": 1, "timestamp": "2026-12-10T16:26:54", "judge_verdict": false, "tests_passed": 21, "tests_total": 22, "tests_all_pass": false, "goals": {"simple": false, "correct": true, "edge_cases": true, "positive_only": true, "prints_examples": true}, "tokens": 2884, "seconds": 22.34, "goal_met": false, "failed_tests": ["<= 40 lines of code"], "final": false}, {"run_id": 4, "iteration": 2, "timestamp": "2026-12-10T16:27:18", "judge_verdict": true, "tests_passed": 22, "tests_total": 22, "tests_all_pass": true, "goals": {"simple": true, "correct": true, "edge_cases": true, "positive_only": true, "prints_examples": true}, "tokens": 3195, "seconds": 24.17, "goal_met": true, "failed_tests": [], "final": true}, {"run_id": 5, "iteration": 1, "timestamp": "2026-12-10T16:27:37", "judge_verdict": true, "tests_passed": 21, "tests_total": 22, "tests_all_pass": false, "goals": {"simple": false, "correct": true, "edge_cases": true, "positive_only": true, "prints_examples": true}, "tokens": 2619, "seconds": 18.63, "goal_met": false, "failed_tests": ["<= 40 lines of code"], "final": false}, {"run_id": 5, "iteration": 2, "timestamp": "2026-12-10T16:27:55", "judge_verdict": true, "tests_passed": 22, "tests_total": 22, "tests_all_pass": true, "goals": {"simple": true, "correct": true, "edge_cases": true, "positive_only": true, "prints_examples": true}, "tokens": 2746, "seconds": 18.95, "goal_met": true, "failed_tests": [], "final": true}]};
+const K = DATA.kpis, R = DATA.records, GOALS = DATA.goals;
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+document.getElementById('meta').textContent =
+  `${DATA.meta.mode} · ${K.runs} runs · ${K.iterations_total} iterations · max ${DATA.meta.max_iter} iterations/run · generated ${DATA.meta.generated}`;
+const tiles = [
+  ['01','Goal attainment',K.goal_attainment+'%','runs meeting every goal within the cap'],
+  ['02','Iterations to success',K.iterations_to_success,'average loops for successful runs'],
+  ['03','Test pass rate',K.test_pass_rate+'%','executable tests passed (objective)'],
+  ['04','Judge–test agreement',K.judge_test_agreement+'%','LLM True/False matches the tests']];
+document.getElementById('tiles').innerHTML = tiles.map(t=>`<div class="tile"><div class="k">${t[0]} · ${t[1]}</div><div class="n">${t[2]}</div><div class="d">${t[3]}</div></div>`).join('');
+const c = K.confusion;
+document.getElementById('conf').innerHTML = `
+  <div class="h"></div><div class="h">Tests pass</div><div class="h">Tests fail</div>
+  <div class="h">Judge True</div><div class="agree"><b>${c.true_pass}</b>agree</div><div class="dis"><b>${c.true_fail}</b>false approval</div>
+  <div class="h">Judge False</div><div class="dis"><b>${c.false_pass}</b>missed success</div><div class="agree"><b>${c.false_fail}</b>agree</div>`;
+const finals = R.filter(r=>r.final);
+document.getElementById('runs').innerHTML = '<tr><th>Run</th><th>Iterations</th><th>Goal met</th><th>Tests (final)</th><th>Judge (final)</th><th>Tokens</th><th>Seconds</th></tr>' +
+  finals.map(f=>{const rr=R.filter(r=>r.run_id===f.run_id);
+    return `<tr><td>#${f.run_id}</td><td>${f.iteration}</td><td><span class="pill ${f.goal_met?'y':'n_'}">${f.goal_met?'yes':'no'}</span></td><td>${f.tests_passed}/${f.tests_total}</td><td>${f.judge_verdict}</td><td>${rr.reduce((a,r)=>a+r.tokens,0)}</td><td>${rr.reduce((a,r)=>a+r.seconds,0).toFixed(1)}</td></tr>`}).join('');
+if (window.Chart) {
+  Chart.defaults.color = css('--muted'); Chart.defaults.borderColor = css('--line');
+  new Chart(cGoals,{type:'bar',data:{labels:Object.values(GOALS),datasets:[{data:Object.keys(GOALS).map(g=>K.goal_attainment_per_goal[g]),backgroundColor:css('--accent'),borderRadius:6}]},
+    options:{indexAxis:'y',maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{min:0,max:100,ticks:{callback:v=>v+'%'}}}}});
+  const maxIt = DATA.meta.max_iter, labs=[...Array(maxIt).keys()].map(i=>String(i+1));
+  const cnt = ok => labs.map(l=>finals.filter(f=>f.iteration==l && f.goal_met===ok).length);
+  new Chart(cIters,{type:'bar',data:{labels:labs,datasets:[{label:'goal met',data:cnt(true),backgroundColor:css('--accent'),borderRadius:4},{label:'stopped at cap',data:cnt(false),backgroundColor:css('--accent2'),borderRadius:4}]},
+    options:{maintainAspectRatio:false,scales:{x:{stacked:true,title:{display:true,text:'iterations used'}},y:{stacked:true,ticks:{precision:0},title:{display:true,text:'runs'}}}}});
+  new Chart(cPass,{type:'line',data:{labels:K.pass_rate_by_iteration.map((_,i)=>'iter '+(i+1)),datasets:[{data:K.pass_rate_by_iteration,borderColor:css('--accent'),backgroundColor:css('--accent'),tension:.3,pointRadius:4}]},
+    options:{maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{min:0,max:100,ticks:{callback:v=>v+'%'}}}}});
+} else {
+  document.querySelectorAll('.chart').forEach(e=>e.innerHTML='<p class="foot">Charts need an internet connection (Chart.js CDN).</p>');
+}
+</script></body></html>

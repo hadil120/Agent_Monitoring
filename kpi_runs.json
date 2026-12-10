@@ -1,0 +1,239 @@
+{
+  "meta": {
+    "mode": "groq (default model)",
+    "max_iter": 5,
+    "use_case": "Write a Python function binary_gap(n) that returns the BinaryGap of a given positive integer: the longest sequence of consecutive zeros surrounded by ones in the binary representation of n (0 if there is none).",
+    "generated": "2026-12-10 16:27"
+  },
+  "goals": {
+    "simple": "Simple to understand (max 40 lines of code, max 100 characters per line)",
+    "correct": "Functionally correct",
+    "edge_cases": "Handles comprehensive edge cases",
+    "positive_only": "Positive integer input only (raise ValueError/TypeError otherwise)",
+    "prints_examples": "Prints results with a few examples when run as a script"
+  },
+  "kpis": {
+    "runs": 5,
+    "iterations_total": 9,
+    "goal_attainment": 100.0,
+    "iterations_to_success": 1.8,
+    "test_pass_rate": 98.5,
+    "judge_test_agreement": 66.7,
+    "confusion": {
+      "true_pass": 5,
+      "true_fail": 2,
+      "false_pass": 1,
+      "false_fail": 1
+    },
+    "goal_attainment_per_goal": {
+      "simple": 100.0,
+      "correct": 100.0,
+      "edge_cases": 100.0,
+      "positive_only": 100.0,
+      "prints_examples": 100.0
+    },
+    "pass_rate_by_iteration": [
+      97.3,
+      100.0
+    ],
+    "avg_tokens_per_run": 4716,
+    "avg_seconds_per_run": 26.9
+  },
+  "records": [
+    {
+      "run_id": 1,
+      "iteration": 1,
+      "timestamp": "2026-12-10T16:25:46",
+      "judge_verdict": true,
+      "tests_passed": 22,
+      "tests_total": 22,
+      "tests_all_pass": true,
+      "goals": {
+        "simple": true,
+        "correct": true,
+        "edge_cases": true,
+        "positive_only": true,
+        "prints_examples": true
+      },
+      "tokens": 2258,
+      "seconds": 4.95,
+      "goal_met": true,
+      "failed_tests": [],
+      "final": true
+    },
+    {
+      "run_id": 2,
+      "iteration": 1,
+      "timestamp": "2026-12-10T16:25:50",
+      "judge_verdict": false,
+      "tests_passed": 22,
+      "tests_total": 22,
+      "tests_all_pass": true,
+      "goals": {
+        "simple": true,
+        "correct": true,
+        "edge_cases": true,
+        "positive_only": true,
+        "prints_examples": true
+      },
+      "tokens": 2455,
+      "seconds": 4.67,
+      "goal_met": false,
+      "failed_tests": [],
+      "final": false
+    },
+    {
+      "run_id": 2,
+      "iteration": 2,
+      "timestamp": "2026-12-10T16:25:55",
+      "judge_verdict": true,
+      "tests_passed": 22,
+      "tests_total": 22,
+      "tests_all_pass": true,
+      "goals": {
+        "simple": true,
+        "correct": true,
+        "edge_cases": true,
+        "positive_only": true,
+        "prints_examples": true
+      },
+      "tokens": 2599,
+      "seconds": 4.09,
+      "goal_met": true,
+      "failed_tests": [],
+      "final": true
+    },
+    {
+      "run_id": 3,
+      "iteration": 1,
+      "timestamp": "2026-12-10T16:26:11",
+      "judge_verdict": true,
+      "tests_passed": 21,
+      "tests_total": 22,
+      "tests_all_pass": false,
+      "goals": {
+        "simple": false,
+        "correct": true,
+        "edge_cases": true,
+        "positive_only": true,
+        "prints_examples": true
+      },
+      "tokens": 2043,
+      "seconds": 16.82,
+      "goal_met": false,
+      "failed_tests": [
+        "<= 40 lines of code"
+      ],
+      "final": false
+    },
+    {
+      "run_id": 3,
+      "iteration": 2,
+      "timestamp": "2026-12-10T16:26:31",
+      "judge_verdict": true,
+      "tests_passed": 22,
+      "tests_total": 22,
+      "tests_all_pass": true,
+      "goals": {
+        "simple": true,
+        "correct": true,
+        "edge_cases": true,
+        "positive_only": true,
+        "prints_examples": true
+      },
+      "tokens": 2782,
+      "seconds": 20.0,
+      "goal_met": true,
+      "failed_tests": [],
+      "final": true
+    },
+    {
+      "run_id": 4,
+      "iteration": 1,
+      "timestamp": "2026-12-10T16:26:54",
+      "judge_verdict": false,
+      "tests_passed": 21,
+      "tests_total": 22,
+      "tests_all_pass": false,
+      "goals": {
+        "simple": false,
+        "correct": true,
+        "edge_cases": true,
+        "positive_only": true,
+        "prints_examples": true
+      },
+      "tokens": 2884,
+      "seconds": 22.34,
+      "goal_met": false,
+      "failed_tests": [
+        "<= 40 lines of code"
+      ],
+      "final": false
+    },
+    {
+      "run_id": 4,
+      "iteration": 2,
+      "timestamp": "2026-12-10T16:27:18",
+      "judge_verdict": true,
+      "tests_passed": 22,
+      "tests_total": 22,
+      "tests_all_pass": true,
+      "goals": {
+        "simple": true,
+        "correct": true,
+        "edge_cases": true,
+        "positive_only": true,
+        "prints_examples": true
+      },
+      "tokens": 3195,
+      "seconds": 24.17,
+      "goal_met": true,
+      "failed_tests": [],
+      "final": true
+    },
+    {
+      "run_id": 5,
+      "iteration": 1,
+      "timestamp": "2026-12-10T16:27:37",
+      "judge_verdict": true,
+      "tests_passed": 21,
+      "tests_total": 22,
+      "tests_all_pass": false,
+      "goals": {
+        "simple": false,
+        "correct": true,
+        "edge_cases": true,
+        "positive_only": true,
+        "prints_examples": true
+      },
+      "tokens": 2619,
+      "seconds": 18.63,
+      "goal_met": false,
+      "failed_tests": [
+        "<= 40 lines of code"
+      ],
+      "final": false
+    },
+    {
+      "run_id": 5,
+      "iteration": 2,
+      "timestamp": "2026-12-10T16:27:55",
+      "judge_verdict": true,
+      "tests_passed": 22,
+      "tests_total": 22,
+      "tests_all_pass": true,
+      "goals": {
+        "simple": true,
+        "correct": true,
+        "edge_cases": true,
+        "positive_only": true,
+        "prints_examples": true
+      },
+      "tokens": 2746,
+      "seconds": 18.95,
+      "goal_met": true,
+      "failed_tests": [],
+      "final": true
+    }
+  ]
+}
